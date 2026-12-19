@@ -44,8 +44,6 @@ body.guided #guide { display: flex; }
 .guide-x { flex: 0 0 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 24px; font-weight: 800; cursor: pointer; }
 .guide-bar { flex: 1 1 0; }
 .guide-text { flex: 0 0 auto; font-size: 14px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-.card.hero { border-color: var(--accent); background: var(--good-bg); }
-.hero .btn { min-height: 58px; font-size: 20px; padding: 0 30px; }
 main { position: fixed; inset: calc(var(--nav-h) + var(--safe-t)) 0 0 0; }
 #trainer, #page { position: absolute; inset: 0; display: none; }
 body.with-board #trainer { display: flex; }
@@ -77,9 +75,9 @@ p { margin: 0 0 10px; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 .card { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
-.card:has(> .status.good) { background: var(--good-bg); border-color: transparent; }
-.card:has(> .status.bad) { background: var(--bad-bg); border-color: transparent; }
-.card:has(> .status.warn) { background: var(--warn-bg); border-color: transparent; }
+.card:has(> .status.good:not(:empty)) { background: var(--good-bg); border-color: transparent; }
+.card:has(> .status.bad:not(:empty)) { background: var(--bad-bg); border-color: transparent; }
+.card:has(> .status.warn:not(:empty)) { background: var(--warn-bg); border-color: transparent; }
 #panel .card { margin-bottom: 0; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row.spread { justify-content: space-between; }
@@ -129,3 +127,54 @@ a { color: var(--accent); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 .shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+
+/* ===== colour: every activity has its own, used for its tab, tile, bars and main button ===== */
+:root { --c: #46a832; --c-dark: #37872a; --page: #eef4fb; --tabs-h: 68px; --nav-h: 68px; }
+@media (prefers-color-scheme: dark) { :root { --page: #12161b; } }
+[data-tab=today], [data-tab=openings], .k-lines { --c: #46a832; --c-dark: #37872a; }
+[data-tab=puzzles], .k-puzzles { --c: #ff9600; --c-dark: #cc7800; }
+[data-tab=games], .k-mistakes { --c: #ff4b4b; --c-dark: #d33131; }
+[data-tab=endgames], .k-endgames { --c: #1cb0f6; --c-dark: #1487c0; }
+[data-tab=settings] { --c: #8e6cf0; --c-dark: #6b4fd0; }
+body, #guide { background: var(--page); }
+
+#tabs { gap: 4px; padding-bottom: 0; }
+#tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; border: 0; border-radius: 14px; margin: 6px 0; min-width: 78px; }
+#tabs .ti { font-size: 24px; line-height: 1.1; filter: grayscale(1); opacity: .55; }
+#tabs button.active { color: var(--c-dark); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 50%, transparent); }
+#tabs button.active .ti { filter: none; opacity: 1; }
+
+.card { border-bottom-width: 4px; }
+.btn.primary { background: var(--c); border-color: var(--c); border-bottom-color: var(--c-dark); color: #fff; }
+.btn.light { background: #fff; border-color: #fff; border-bottom-color: rgba(0,0,0,.22); color: var(--c-dark); text-transform: uppercase; letter-spacing: .6px; min-height: 56px; font-size: 19px; padding: 0 34px; }
+.bar-fill { background: var(--c); box-shadow: inset 0 4px 0 rgba(255,255,255,.28); }
+.bar { background: color-mix(in srgb, var(--c) 14%, var(--line)); }
+#page .card > h2:first-child, #panel .card:first-child h2 { color: var(--c-dark); }
+@media (prefers-color-scheme: dark) { #page .card > h2:first-child, #panel .card:first-child h2, #tabs button.active { color: var(--c); } }
+#panel .card:first-child { background: color-mix(in srgb, var(--c) 12%, var(--surface)); border-color: color-mix(in srgb, var(--c) 45%, var(--surface)); }
+h3.section { margin: 22px 0 10px; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+
+/* hero block */
+.card.hero { display: flex; align-items: center; gap: 18px; padding: 22px; color: #fff; border: 0; border-bottom: 6px solid var(--c-dark);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 55%, var(--c-dark)); }
+.card.hero h2 { font-size: 26px; font-weight: 800; color: #fff !important; margin-bottom: 6px; }
+.card.hero p { color: rgba(255,255,255,.92); max-width: 46ch; margin-bottom: 16px; }
+.hero-step { display: inline-block; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; background: rgba(255,255,255,.25); padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+.hero-art { flex: 0 0 auto; width: 124px; height: 124px; border-radius: 50%; background: rgba(255,255,255,.22); box-shadow: 0 0 0 10px rgba(255,255,255,.1); display: grid; place-items: center; font-size: 80px; line-height: 1; }
+@media (max-width: 560px) { .hero-art { display: none; } }
+.streak { background: #fff0d4; color: #b86a00; padding: 6px 14px; border-radius: 99px; font-weight: 800; border-bottom: 3px solid #ffd487; }
+
+/* activity tiles */
+.tile { flex: 0 0 58px; width: 58px; height: 58px; border-radius: 16px; background: var(--c); border-bottom: 4px solid var(--c-dark); color: #fff; display: grid; place-items: center; font-size: 30px; line-height: 1; font-weight: 800; }
+.task { border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+.task.done { background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+.task h2 { color: var(--c-dark) !important; }
+@media (prefers-color-scheme: dark) { .task h2 { color: var(--c) !important; } }
+.seg { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin-top: 14px; background: var(--line); gap: 2px; }
+.seg i { display: block; } .seg .m { background: #46a832; } .seg .l { background: #ff9600; } .seg .n { background: var(--line); }
+.tag { padding: 3px 11px; font-weight: 800; }
+.tag.good { background: #46a832; color: #fff; } .tag.due { background: #ff9600; color: #fff; }
+.list-item .btn.small { border-color: var(--c); color: var(--c-dark); border-bottom-color: var(--c-dark); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 0; border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+.field input, .field select, .field textarea { border-width: 2px; border-radius: 14px; }

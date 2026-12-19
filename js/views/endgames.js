@@ -11,9 +11,9 @@ export default {
     const open = e => openEndgame(nav, e, false);
     const suggestion = nextEndgame();
     if (suggestion) {
-      el.append(h('div.card', h('div.row.spread',
-        h('div.grow', h('div.muted.small', 'Next up'), h('h2', suggestion.name)),
-        button('Play', () => open(suggestion), 'primary'))));
+      el.append(h('div.card.hero',
+        h('div.grow', h('div.hero-step', 'Next up'), h('h2', suggestion.name), button('Play', () => open(suggestion), 'light')),
+        h('div.hero-art', '👑')));
     }
     let group = null, box = null;
     for (const e of ENDGAMES) {

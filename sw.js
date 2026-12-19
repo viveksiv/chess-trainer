@@ -1,6 +1,6 @@
 // Offline support. Online: always fetch the newest files and keep a copy.
 // Offline: serve the saved copy. Requests to other sites (Lichess, Chess.com) are not touched.
-const CACHE = 'chess-trainer-v4';
+const CACHE = 'chess-trainer-v5';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
   'vendor/chess.js', 'vendor/chessground.min.js', 'vendor/chessground.base.css', 'vendor/chessground.brown.css', 'vendor/chessground.cburnett.css',
