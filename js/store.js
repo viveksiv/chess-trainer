@@ -62,8 +62,13 @@ export function save() {
   clearTimeout(timer);
   timer = setTimeout(saveNow, 200);
 }
+let saveHook = null;
+export function setSaveHook(fn) { saveHook = fn; }
 export function saveNow() {
+  clearTimeout(timer);
+  state.savedAt = Date.now();
   localStorage.setItem(KEY, serialize());
+  if (saveHook) saveHook();
 }
 export function serialize() {
   return JSON.stringify({ ...state, courses: state.courses.map(c => ({ ...c, tree: strip(c.tree) })) });

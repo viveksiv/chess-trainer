@@ -110,7 +110,7 @@ export default {
         h('div.card',
           branchNote ? h('p', branchNote) : null,
           h('p.status' + (statusClass ? '.' + statusClass : ''), statusText),
-          lastNote && !extra ? h('p.muted', lastNote) : null,
+          lastNote && !extra ? h('p.note', lastNote) : null,
           extra || null),
       );
     }
@@ -164,7 +164,7 @@ export default {
       // A variation seen for the first time shows the answer straight away; later you get one more try.
       if (tries >= (wasNew && attempt === 1 ? 1 : 2)) {
         board.arrow(next.uci.slice(0, 2), next.uci.slice(2, 4));
-        panel(`The move is ${moveLabel(next)}. Play it to continue.`, 'warn', next.comment ? h('p', next.comment) : null);
+        panel(`The move is ${moveLabel(next)}. Play it to continue.`, 'warn', next.comment ? h('p.note', next.comment) : null);
       } else {
         panel('Not the move from your file. Try once more.', 'bad');
       }

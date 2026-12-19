@@ -11,6 +11,7 @@ import review from './views/review.js';
 import endgames from './views/endgames.js';
 import settings from './views/settings.js';
 import { guideInfo } from './guide.js';
+import { startSync } from './sync.js';
 
 const TABS = [
   ['today', 'Today'], ['openings', 'Openings'], ['puzzles', 'Puzzles'],
@@ -64,8 +65,9 @@ function showGuide(on) {
   clear(guideEl);
   if (!info) return;
   guideEl.append(
-    h('div.guide-text', h('strong', "Today's training"), ` · Step ${info.step} of ${info.total} · ${info.title} · ${Math.min(info.done + 1, info.target)} of ${info.target}`),
-    h('button', { type: 'button', onclick: () => nav('today') }, 'Exit'),
+    h('button.guide-x', { type: 'button', 'aria-label': 'Leave today\'s training', onclick: () => nav('today') }, '✕'),
+    h('div.bar.guide-bar', h('div.bar-fill', { style: `width:${Math.max(4, info.pct)}%` })),
+    h('div.guide-text', `${info.title} ${Math.min(info.done + 1, info.target)}/${info.target}`),
   );
 }
 
@@ -77,6 +79,10 @@ window.addEventListener('hashchange', () => {
 window.chessTrainer = { board, nav }; // handy for testing from the browser console
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+page.append(h('p.muted', 'Loading your saved progress…'));
+document.body.classList.remove('with-board');
+await startSync();
 
 const first = location.hash.slice(1);
 nav(TABS.some(t => t[0] === first) ? first : 'today');
