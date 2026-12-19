@@ -124,5 +124,7 @@ export function guideInfo() {
   const active = tasks().filter(x => x.target > 0);
   const cur = active.find(x => x.done < x.target);
   if (!cur) return null;
-  return { step: active.indexOf(cur) + 1, total: active.length, title: cur.title, done: cur.done, target: cur.target };
+  const all = active.reduce((n, x) => n + x.target, 0);
+  const got = active.reduce((n, x) => n + Math.min(x.done, x.target), 0);
+  return { step: active.indexOf(cur) + 1, total: active.length, title: cur.title, done: cur.done, target: cur.target, pct: Math.round((got / all) * 100) };
 }
