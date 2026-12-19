@@ -1,18 +1,15 @@
 import { h, button, sideName } from '../ui.js';
-import { card, isDue, grade, bump } from '../store.js';
+import { card, isDue } from '../store.js';
 import { ENDGAMES } from '../endgames.js';
+import { openEndgame, nextEndgame } from '../guide.js';
 
 export default {
   tab: 'endgames',
   board: false,
   mount({ el, nav }) {
     el.append(h('h1', 'Endgames'), h('p.muted', 'Positions every strong player knows by heart. Play each one out against the computer at full strength. Positions you solve come back less and less often.'));
-    const open = e => nav('play', {
-      tab: 'endgames', fen: e.fen, userColor: e.me, goal: e.goal, title: e.name, intro: e.tip,
-      back: { name: 'endgames', params: {} },
-      onResult: ok => { grade('eg:' + e.id, !!ok); bump('endgames'); },
-    });
-    const suggestion = ENDGAMES.find(e => !card('eg:' + e.id)) || ENDGAMES.find(e => isDue('eg:' + e.id));
+    const open = e => openEndgame(nav, e, false);
+    const suggestion = nextEndgame();
     if (suggestion) {
       el.append(h('div.card', h('div.row.spread',
         h('div.grow', h('div.muted.small', 'Next up'), h('h2', suggestion.name)),

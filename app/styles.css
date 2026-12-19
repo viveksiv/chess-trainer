@@ -1,7 +1,7 @@
 :root {
   --bg: #f4f1ea; --surface: #ffffff; --ink: #1f2a37; --muted: #6b7280; --line: #e2ddd2;
   --accent: #2f6f4f; --accent-ink: #ffffff; --warn: #b45309; --bad: #b42318; --good: #2f6f4f;
-  --nav-h: 56px; --pad: 14px; --vh: 100vh;
+  --tabs-h: 56px; --nav-h: 56px; --pad: 14px; --vh: 100vh;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
 }
@@ -21,7 +21,7 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font: in
 
 /* ---- tabs ---- */
 #tabs {
-  position: fixed; top: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-t));
+  position: fixed; top: 0; left: 0; right: 0; height: calc(var(--tabs-h) + var(--safe-t));
   padding: var(--safe-t) calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l));
   display: flex; align-items: stretch; gap: 2px; background: #1f2a37; z-index: 10; overflow-x: auto;
 }
@@ -31,6 +31,17 @@ input, textarea, select { -webkit-user-select: text; user-select: text; font: in
 }
 #tabs button.active { color: #fff; border-bottom-color: #7cc49b; }
 
+body.guided { --nav-h: 100px; }
+#guide {
+  position: fixed; top: calc(var(--tabs-h) + var(--safe-t)); left: 0; right: 0; height: 44px; z-index: 9; display: none;
+  align-items: center; justify-content: space-between; gap: 12px; background: var(--accent); color: var(--accent-ink);
+  padding: 0 calc(var(--pad) + var(--safe-r)) 0 calc(var(--pad) + var(--safe-l)); font-size: 15px;
+}
+body.guided #guide { display: flex; }
+.guide-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#guide button { border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 600; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+.hero { border: 2px solid var(--accent); }
+.hero .btn { min-height: 58px; font-size: 20px; padding: 0 30px; }
 main { position: fixed; inset: calc(var(--nav-h) + var(--safe-t)) 0 0 0; }
 #trainer, #page { position: absolute; inset: 0; display: none; }
 body.with-board #trainer { display: flex; }

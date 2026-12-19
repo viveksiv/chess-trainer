@@ -3,6 +3,7 @@ import { h, button, fill, sideName } from '../ui.js';
 import { state, isDue, isNew, grade, bump } from '../store.js';
 import { engine } from '../engine.js';
 import { resolveMove, applyUci } from '../board.js';
+import { goNext, seenMistakes } from '../guide.js';
 
 const ACCEPT_LOSS = 70; // a move within this many centipawns of the best one also counts
 const SESSION = 10;
@@ -10,9 +11,10 @@ const SESSION = 10;
 export default {
   tab: 'games',
   board: true,
-  mount({ board, el, nav }) {
-    const queue = state.mistakes.filter(m => isDue('mk:' + m.id))
-      .sort((a, b) => (isNew('mk:' + b.id) - isNew('mk:' + a.id)) || b.drop - a.drop).slice(0, SESSION);
+  mount({ board, el, nav, params }) {
+    const guided = !!params.guided;
+    const queue = state.mistakes.filter(m => isDue('mk:' + m.id) && !(guided && seenMistakes.has(m.id)))
+      .sort((a, b) => (isNew('mk:' + b.id) - isNew('mk:' + a.id)) || b.drop - a.drop).slice(0, guided ? 1 : SESSION);
     let i = 0, card, missed, checking = false, dead = false, right = 0;
 
     function intro() {
@@ -29,8 +31,11 @@ export default {
       fill(el, intro(), h('div.card', h('p.status' + (cls ? '.' + cls : ''), text), h('div.row', buttons || null)));
     }
 
+    const nextButton = () => (guided ? button('Next', () => goNext(nav), 'primary')
+      : button(i + 1 < queue.length ? 'Next' : 'Finish', () => { i++; show(); }, 'primary'));
+
     function show() {
-      if (i >= queue.length) { end(); return; }
+      if (i >= queue.length) { if (guided) goNext(nav); else end(); return; }
       card = queue[i];
       missed = false; checking = false;
       board.show(card.fen, { orientation: card.color, movable: card.color });
@@ -69,6 +74,7 @@ export default {
 
     function done(ok) {
       grade('mk:' + card.id, ok);
+      seenMistakes.add(card.id);
       bump('mistakes');
       if (ok) right++;
       board.onMove = null;
@@ -78,7 +84,7 @@ export default {
       done(!missed);
       board.show(mv.fen, { orientation: card.color, movable: null, lastMove: [mv.from, mv.to] });
       panel(alternative ? `${mv.san} is a good move too. The engine's first choice was ${card.bestSan}.` : `Yes, ${mv.san}.`,
-        missed ? 'warn' : 'good', [button(i + 1 < queue.length ? 'Next' : 'Finish', () => { i++; show(); }, 'primary')]);
+        missed ? 'warn' : 'good', [nextButton()]);
     }
 
     function reveal() {
@@ -87,7 +93,7 @@ export default {
       board.show(card.fen, { orientation: card.color, movable: null });
       board.arrow(mv.from, mv.to);
       panel(`The engine's move is ${card.bestSan}. This position will come back.`, 'warn',
-        [button(i + 1 < queue.length ? 'Next' : 'Finish', () => { i++; show(); }, 'primary')]);
+        [nextButton()]);
     }
 
     function end() {
