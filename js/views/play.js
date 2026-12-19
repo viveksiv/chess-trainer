@@ -5,6 +5,7 @@ import { h, button, fill, sideName, other } from '../ui.js';
 import { state, save } from '../store.js';
 import { engine, LEVELS, uciToMove } from '../engine.js';
 import { resolveMove } from '../board.js';
+import { goNext } from '../guide.js';
 
 const HOLD_MOVES = 30;
 
@@ -42,7 +43,9 @@ export default {
           h('div.row',
             button('Restart', reset),
             over ? null : button('Take back', takeBack),
-            params.back ? button('Back', () => nav(params.back.name, params.back.params), over ? 'primary' : '') : null,
+            params.guided && over ? button('Next', () => goNext(nav), 'primary') : null,
+            params.back && !(params.guided && params.goal) ? button('Back', () => nav(params.back.name, params.back.params), over && !params.guided ? 'primary' : '') : null,
+            params.guided && params.goal && !over ? button('Skip', () => goNext(nav)) : null,
           ),
         ),
         goal ? null : h('div.card', h('label.field', { style: 'margin:0' }, h('span', 'Computer strength'), levelSel)),

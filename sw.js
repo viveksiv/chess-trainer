@@ -1,12 +1,12 @@
 // Offline support. Online: always fetch the newest files and keep a copy.
 // Offline: serve the saved copy. Requests to other sites (Lichess, Chess.com) are not touched.
-const CACHE = 'chess-trainer-v1';
+const CACHE = 'chess-trainer-v2';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
   'vendor/chess.js', 'vendor/chessground.min.js', 'vendor/chessground.base.css', 'vendor/chessground.brown.css', 'vendor/chessground.cburnett.css',
   'vendor/stockfish/stockfish-19-lite-single.js', 'vendor/stockfish/stockfish-19-lite-single.wasm',
   'data/puzzles.json',
-  'js/app.js', 'js/board.js', 'js/courses.js', 'js/endgames.js', 'js/engine.js', 'js/gamelib.js', 'js/pgn.js', 'js/store.js', 'js/ui.js',
+  'js/app.js', 'js/board.js', 'js/courses.js', 'js/endgames.js', 'js/engine.js', 'js/gamelib.js', 'js/guide.js', 'js/pgn.js', 'js/store.js', 'js/ui.js',
   'js/views/today.js', 'js/views/openings.js', 'js/views/learn.js', 'js/views/drill.js', 'js/views/play.js', 'js/views/puzzles.js',
   'js/views/games.js', 'js/views/review.js', 'js/views/endgames.js', 'js/views/settings.js',
 ];

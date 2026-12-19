@@ -89,6 +89,7 @@ export function isDue(id) { const c = state.srs[id]; return !c || c.due <= today
 export function grade(id, ok) {
   const c = state.srs[id] || { box: 0, due: today(), seen: 0, lapses: 0 };
   c.seen++;
+  c.last = today();
   if (ok) c.box = Math.min(c.box + 1, INTERVALS.length - 1);
   else { c.box = 0; c.lapses++; }
   c.due = today() + (ok ? INTERVALS[c.box] : 0);
@@ -132,7 +133,7 @@ export function addCourse(name, color, pgn) {
 }
 export function removeCourse(id) {
   state.courses = state.courses.filter(c => c.id !== id);
-  for (const k of Object.keys(state.srs)) if (k.startsWith(id + ':')) delete state.srs[k];
+  for (const k of Object.keys(state.srs)) if (k.startsWith(id + ':') || k.startsWith('ln:' + id + ':')) delete state.srs[k];
   saveNow();
 }
 // Cards of a course: every position where it is the player's turn and the file has a move.

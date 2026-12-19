@@ -10,6 +10,7 @@ import games from './views/games.js';
 import review from './views/review.js';
 import endgames from './views/endgames.js';
 import settings from './views/settings.js';
+import { guideInfo } from './guide.js';
 
 const TABS = [
   ['today', 'Today'], ['openings', 'Openings'], ['puzzles', 'Puzzles'],
@@ -20,6 +21,7 @@ const VIEWS = { today, openings, learn, drill, play, puzzles, games, review, end
 const tabsEl = document.getElementById('tabs');
 const panel = document.getElementById('panel');
 const page = document.getElementById('page');
+const guideEl = document.getElementById('guide');
 const board = new Board(document.getElementById('board'));
 
 let cleanup = null;
@@ -44,6 +46,7 @@ export function nav(name, params = {}) {
   current = name;
   currentTab = tab;
   if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+  showGuide(!!params.guided);
   const el = view.board ? panel : page;
   el.scrollTop = 0;
   try {
@@ -55,12 +58,25 @@ export function nav(name, params = {}) {
   if (view.board) requestAnimationFrame(() => board.redraw());
 }
 
+function showGuide(on) {
+  const info = on ? guideInfo() : null;
+  document.body.classList.toggle('guided', !!info);
+  clear(guideEl);
+  if (!info) return;
+  guideEl.append(
+    h('div.guide-text', h('strong', "Today's training"), ` · Step ${info.step} of ${info.total} · ${info.title} · ${Math.min(info.done + 1, info.target)} of ${info.target}`),
+    h('button', { type: 'button', onclick: () => nav('today') }, 'Exit'),
+  );
+}
+
 window.addEventListener('hashchange', () => {
   const tab = location.hash.slice(1);
   if (TABS.some(t => t[0] === tab) && currentTab !== tab) nav(tab);
 });
 
 window.chessTrainer = { board, nav }; // handy for testing from the browser console
+
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const first = location.hash.slice(1);
 nav(TABS.some(t => t[0] === first) ? first : 'today');

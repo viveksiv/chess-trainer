@@ -4,6 +4,7 @@ import { Chess } from '../../vendor/chess.js';
 import { h, button, fill, sideName, other } from '../ui.js';
 import { state, save, grade, isDue, today, bump } from '../store.js';
 import { resolveMove, applyUci } from '../board.js';
+import { goNext } from '../guide.js';
 
 export const THEME_NAMES = {
   auto: 'Auto (aims at your weak spots)',
@@ -35,7 +36,8 @@ function weakestTheme() {
 export default {
   tab: 'puzzles',
   board: true,
-  mount({ board, el, params }) {
+  mount({ board, el, nav, params }) {
+    const nextButton = () => (params.guided ? button('Next', () => goNext(nav), 'primary') : button('Next puzzle', next, 'primary'));
     let all = [], pz = null, fen, idx, failed, finished, me, timer, lastId = null, dead = false;
     let theme = params.theme || state.puzzle.theme || 'auto';
 
@@ -43,7 +45,11 @@ export default {
       const dueAgain = all.filter(p => p.id !== lastId && state.srs['pz:' + p.id] && isDue('pz:' + p.id));
       if (dueAgain.length) return dueAgain[Math.floor(Math.random() * dueAgain.length)];
       let want = theme;
-      if (theme === 'auto') want = Math.random() < 0.5 ? weakestTheme() : null;
+      if (theme === 'auto') {
+        // Half the time aim at the weakest theme; sometimes use positions from the opening being learned.
+        const roll = Math.random();
+        want = roll < 0.5 ? weakestTheme() : roll < 0.7 && state.courses.some(c => c.id === 'traxler') ? 'twoKnights' : null;
+      }
       const fresh = p => !state.puzzle.solved[p.id] && !state.srs['pz:' + p.id] && p.id !== lastId;
       let pool = all.filter(p => fresh(p) && (!want || p.themes.includes(want)));
       if (!pool.length) pool = all.filter(p => p.id !== lastId && (!want || theme === 'auto' || p.themes.includes(want)));
@@ -144,7 +150,7 @@ export default {
       board.onMove = null;
       if (!failed) record(true);
       board.show(fen, { orientation: me, movable: null, lastMove });
-      panel(failed ? 'Solved after a miss. It will come back tomorrow.' : 'Solved.', failed ? 'warn' : 'good', [button('Next puzzle', next, 'primary')]);
+      panel(failed ? 'Solved after a miss. It will come back tomorrow.' : 'Solved.', failed ? 'warn' : 'good', [nextButton()]);
     }
 
     function showSolution() {
@@ -162,7 +168,7 @@ export default {
       const sans = [];
       let f = fen;
       for (let i = idx; i < pz.moves.length; i++) { const m = applyUci(f, pz.moves[i]); sans.push(m.san); f = m.fen; }
-      panel('Solution: ' + sans.join(' '), 'warn', [button('Next puzzle', next, 'primary')]);
+      panel('Solution: ' + sans.join(' '), 'warn', [nextButton()]);
       stepThrough();
     }
 

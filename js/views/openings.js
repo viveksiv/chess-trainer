@@ -1,6 +1,7 @@
 import { h, button, toast, sideName } from '../ui.js';
 import { state, courseCards, isDue, isNew, card, addCourse, removeCourse } from '../store.js';
 import { leafPaths } from '../pgn.js';
+import { courseProgress } from '../guide.js';
 
 export default {
   tab: 'openings',
@@ -12,11 +13,11 @@ export default {
       const cards = courseCards(co);
       const due = cards.filter(id => !isNew(id) && isDue(id)).length;
       const fresh = cards.filter(id => isNew(id)).length;
-      const known = cards.filter(id => (card(id) || {}).box >= 3).length;
+      const prog = courseProgress(co);
       el.append(h('div.card',
         h('div.row.spread',
           h('div', h('h2', co.name), h('div.muted.small', `You play ${sideName(co.color)} · ${leafPaths(co.tree).length} lines · ${cards.length} moves to know`)),
-          h('div.row', fresh ? h('span.tag', `${fresh} new`) : null, due ? h('span.tag.due', `${due} due`) : null, h('span.tag.good', `${known} learned`)),
+          h('div.row', prog.new ? h('span.tag', `${prog.new} new`) : null, prog.learning ? h('span.tag.due', `${prog.learning} learning`) : null, h('span.tag.good', `${prog.mastered} of ${prog.total} mastered`)),
         ),
         h('div.row', { style: 'margin-top:12px' },
           button('Learn', () => nav('learn', { courseId: co.id }), 'primary'),
