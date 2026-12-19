@@ -16,9 +16,11 @@ export default {
       const prog = courseProgress(co);
       el.append(h('div.card',
         h('div.row.spread',
-          h('div', h('h2', co.name), h('div.muted.small', `You play ${sideName(co.color)} · ${leafPaths(co.tree).length} lines · ${cards.length} moves to know`)),
+          h('div.row', { style: 'flex-wrap:nowrap' }, h('div.tile', co.color === 'w' ? '♔' : '♚'),
+            h('div', h('h2', co.name), h('div.muted.small', `You play ${sideName(co.color)} · ${leafPaths(co.tree).length} lines · ${cards.length} moves to know`))),
           h('div.row', prog.new ? h('span.tag', `${prog.new} new`) : null, prog.learning ? h('span.tag.due', `${prog.learning} learning`) : null, h('span.tag.good', `${prog.mastered} of ${prog.total} mastered`)),
         ),
+        h('div.seg', ['m', 'l', 'n'].map((k, i) => { const n = [prog.mastered, prog.learning, prog.new][i]; return n ? h('i.' + k, { style: `flex-grow:${n}` }) : null; })),
         h('div.row', { style: 'margin-top:12px' },
           button('Learn', () => nav('learn', { courseId: co.id }), 'primary'),
           button('Drill', () => nav('drill', { courseId: co.id })),

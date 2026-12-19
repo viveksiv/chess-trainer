@@ -14,8 +14,8 @@ import { guideInfo } from './guide.js';
 import { startSync } from './sync.js';
 
 const TABS = [
-  ['today', 'Today'], ['openings', 'Openings'], ['puzzles', 'Puzzles'],
-  ['games', 'My games'], ['endgames', 'Endgames'], ['settings', 'Settings'],
+  ['today', 'Today', '🏠'], ['openings', 'Openings', '♟️'], ['puzzles', 'Puzzles', '🧩'],
+  ['games', 'My games', '🔍'], ['endgames', 'Endgames', '👑'], ['settings', 'Settings', '⚙️'],
 ];
 const VIEWS = { today, openings, learn, drill, play, puzzles, games, review, endgames, settings };
 
@@ -29,8 +29,8 @@ let cleanup = null;
 let current = null;
 let currentTab = null;
 
-for (const [name, label] of TABS) {
-  tabsEl.append(h('button', { onclick: () => nav(name), 'data-tab': name, type: 'button' }, label));
+for (const [name, label, icon] of TABS) {
+  tabsEl.append(h('button', { onclick: () => nav(name), 'data-tab': name, type: 'button' }, h('span.ti', icon), h('span', label)));
 }
 
 export function nav(name, params = {}) {
@@ -46,6 +46,7 @@ export function nav(name, params = {}) {
   for (const b of tabsEl.children) b.classList.toggle('active', b.dataset.tab === tab);
   current = name;
   currentTab = tab;
+  document.body.dataset.tab = tab;
   if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
   showGuide(!!params.guided);
   const el = view.board ? panel : page;
